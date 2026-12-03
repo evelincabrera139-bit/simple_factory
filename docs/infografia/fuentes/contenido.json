@@ -1,0 +1,193 @@
+{
+ "patrones": {
+  "infografia_patron": {
+   "titulo": "Simple Factory",
+   "es": "Fábrica simple · Patrón de creación extendido",
+   "definicion": "Una **clase central** recibe una **solicitud explícita** (un tipo o un texto) y decide **qué implementación concreta** de una familia acotada crear. El cliente pide el producto y lo usa a través de una **interfaz**, sin conocer ni instanciar las clases concretas.",
+   "problema": "Si cada mesero hiciera `new Brownie()` o `new Muffin()` según la comanda, la decisión quedaría repetida en todo el sistema y cada cliente dependería de las clases concretas.",
+   "solucion": "`FabricaPostres.crear(\"brownie\")` traduce la solicitud a `TipoPostre`, elige la clase en **un solo `switch`** y devuelve un `Postre`. Las clases concretas tienen **visibilidad de paquete**.",
+   "roles": [
+    [
+     "Fábrica simple",
+     "`FabricaPostres`",
+     "Decide qué clase concreta crear."
+    ],
+    [
+     "Entrada explícita",
+     "`TipoPostre` (o el texto de la comanda)",
+     "Solicitud que guía la decisión."
+    ],
+    [
+     "Producto (interfaz)",
+     "`Postre`",
+     "Lo único que conoce el cliente."
+    ],
+    [
+     "Productos concretos",
+     "`Brownie`, `Muffin`, `PanDePlatano`",
+     "Familia acotada; visibilidad de paquete."
+    ],
+    [
+     "Cliente",
+     "`CasoUsoServirPostres`",
+     "Pide postres y los usa como `Postre`."
+    ]
+   ],
+   "ventajas": [
+    "Toda la lógica de creación está en un solo lugar.",
+    "El cliente no conoce las clases concretas (bajo acoplamiento).",
+    "Validación centralizada de lo que se puede pedir.",
+    "Muy simple de entender: ideal como primer paso antes de Factory Method."
+   ],
+   "desventajas": [
+    "Agregar un postre obliga a **modificar** `TipoPostre` y la fábrica (no cumple abierto/cerrado).",
+    "Con muchos tipos, el `switch` crece y concentra demasiadas dependencias.",
+    "No permite que subclases decidan qué crear: para eso está Factory Method."
+   ],
+   "cuando": "Con pocos tipos de producto estables que conviene ocultar detrás de una sola clase.",
+   "cu": "CU-09 Servir postres de la vitrina según la comanda",
+   "codigo": "public Postre crear(TipoPostre tipo) {\n    Objects.requireNonNull(tipo, \"Se debe indicar el tipo de postre\");\n    Postre postre = switch (tipo) {\n        case BROWNIE -> new Postres.Brownie();\n        case MUFFIN -> new Postres.Muffin();\n        case PAN_DE_PLATANO -> new Postres.PanDePlatano();\n    };\n    postresCreados++;\n    return postre;          // el cliente solo ve Postre\n}\n\n// Cliente:\nPostre postre = fabrica.crear(\"pan de plátano\");",
+   "analogia": "El mesero no entra a la cocina a armar el postre: deja la comanda en la vitrina y quien la atiende sabe cuál sacar. Si piden algo que no está en el menú, se rechaza ahí mismo.",
+   "foto_principal": "fs-vitrina.jpg",
+   "galeria": [
+    [
+     "fs-brownie.jpg",
+     "crear(BROWNIE) → Brownie"
+    ],
+    [
+     "fs-muffin.jpg",
+     "crear(MUFFIN) → Muffin"
+    ],
+    [
+     "fs-pan-platano.jpg",
+     "crear(\"pan de plátano\") → PanDePlatano"
+    ]
+   ],
+   "objetivo": "Centralizar en una sola clase la decisión de qué postre concreto crear a partir de la solicitud de la comanda.",
+   "problema_lista": [
+    "La decisión de qué clase crear se repite en cada cliente.",
+    "Los clientes dependen de las clases concretas.",
+    "No hay un lugar único para rechazar lo que no está en el menú."
+   ],
+   "solucion_lista": [
+    "Una fábrica con un método crear(solicitud).",
+    "El cliente recibe la interfaz Postre.",
+    "Las clases concretas quedan ocultas en el paquete."
+   ],
+   "funcionamiento": [
+    [
+     "Definir el producto",
+     "La interfaz Postre describe lo que el cliente necesita."
+    ],
+    [
+     "Implementar la familia",
+     "Brownie, Muffin y PanDePlatano, con visibilidad de paquete."
+    ],
+    [
+     "Recibir la solicitud",
+     "crear(\"pan de plátano\") la traduce a TipoPostre.PAN_DE_PLATANO."
+    ],
+    [
+     "Decidir en un switch",
+     "Cada tipo tiene su rama; la fábrica hace el new."
+    ],
+    [
+     "Rechazar lo inválido",
+     "\"tiramisú\" → IllegalArgumentException: Postre fuera del menú."
+    ]
+   ],
+   "tabla_titulo": "Solicitud y producto creado",
+   "tabla_columnas": [
+    "Solicitud",
+    "Resultado",
+    "Producto"
+   ],
+   "copias": [
+    [
+     "BROWNIE / \"Brownie\"",
+     "CREA",
+     "Brownie · $45.00 · se sirve tibio."
+    ],
+    [
+     "MUFFIN / \"muffin\"",
+     "CREA",
+     "Muffin · $38.00 · en capacillo."
+    ],
+    [
+     "PAN_DE_PLATANO / \"pan de plátano\"",
+     "CREA",
+     "PanDePlatano · $42.00 · se sirve tibio."
+    ],
+    [
+     "\"tiramisú\"",
+     "RECHAZA",
+     "IllegalArgumentException: Postre fuera del menú."
+    ],
+    [
+     "\"\" o null",
+     "RECHAZA",
+     "IllegalArgumentException: La comanda no indica postre."
+    ]
+   ],
+   "cuando_lista": [
+    "Cuando hay una familia pequeña y estable de productos con una interfaz común.",
+    "Cuando la decisión de qué clase crear depende de una entrada (tipo, texto, configuración).",
+    "Cuando quieres que los clientes no conozcan las clases concretas."
+   ],
+   "consola_titulo": "RESULTADO (CONSOLA) · la fábrica decide qué postre crear",
+   "consola": [
+    "Comanda mesa 7: [Brownie, muffin, Pan de plátano, tiramisú]",
+    "Brownie → Brownie (…), tibio - $45.00 MXN",
+    "muffin → Muffin (En capacillo, sobre plato pequeño) - $38.00 MXN",
+    "Pan de plátano → Pan de plátano (…), tibio - $42.00 MXN",
+    "tiramisú → rechazado: Postre fuera del menú: tiramisú",
+    "Postres creados: 3 · Total: $125.00 MXN"
+   ],
+   "aplicaciones": [
+    [
+     "Vitrina de la cafetería",
+     "la comanda decide qué postre sale."
+    ],
+    [
+     "Medios de pago",
+     "crear(\"tarjeta\") devuelve el procesador adecuado."
+    ],
+    [
+     "Conversores y lectores",
+     "elegir el lector según la extensión del archivo."
+    ],
+    [
+     "Configuración",
+     "crear el notificador según una propiedad (SMS o correo)."
+    ]
+   ],
+   "resumen": "Solicitud explícita + una fábrica central + interfaz común = clientes que no conocen las clases concretas (a cambio de modificar la fábrica al agregar tipos)."
+  }
+ },
+ "creditos": {
+  "fs-vitrina.jpg": {
+   "descripcion": "Vitrina de postres",
+   "autor": "Lisa Fotios (StockSnap)",
+   "licencia": "CC0",
+   "fuente": "https://stocksnap.io/photo/bakery-cakes-JBIML0PF2C"
+  },
+  "fs-brownie.jpg": {
+   "descripcion": "Brownies de chocolate",
+   "autor": "www.Pixel.la Free Stock Photos",
+   "licencia": "CC0 1.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Chocolate-dessert-brownies-cake.jpg"
+  },
+  "fs-muffin.jpg": {
+   "descripcion": "Muffin recién horneado",
+   "autor": "Paulina Lohunko (StockSnap)",
+   "licencia": "CC0",
+   "fuente": "https://stocksnap.io/photo/muffin-baking-XJAH1AQV5I"
+  },
+  "fs-pan-platano.jpg": {
+   "descripcion": "Pan de plátano",
+   "autor": "rawpixel",
+   "licencia": "CC0",
+   "fuente": "https://www.rawpixel.com/image/5927757/photo-image-public-domain-food-free"
+  }
+ }
+}

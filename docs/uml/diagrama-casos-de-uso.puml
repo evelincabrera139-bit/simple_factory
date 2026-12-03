@@ -1,0 +1,12 @@
+@startuml diagrama-casos-de-uso
+' Diagrama de CASOS DE USO · Patrón Simple Factory · Cafetería The Bear
+' Exportación: diagrama-casos-de-uso.png / diagrama-casos-de-uso.svg
+title Diagrama de casos de uso · Simple Factory
+left to right direction
+skinparam shadowing false
+actor Mesero
+rectangle "Sistema Cafetería The Bear" {
+  usecase "CU-09 Servir postres de la vitrina\nsegún la comanda\n<<Simple Factory>>" as CU09
+}
+Mesero -- CU09
+@enduml

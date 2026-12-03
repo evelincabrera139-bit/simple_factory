@@ -1,0 +1,34 @@
+// Exportación con Graphviz del diagrama de clases (equivalente a diagrama-clases.puml).
+// Renderizar con:  dot -Tsvg diagrama-clases.dot -o ../diagrama-clases.svg   (o ./scripts/generar-diagramas.sh)
+digraph "diagrama-clases" {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, labelloc=t, label=<<b>Simple Factory · Vitrina de postres (roles del patrón)</b>>, bgcolor="white", pad=0.3, nodesep=0.5, ranksep=0.7];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#4a3426"];
+  App [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#eaf0f7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Raíz de la aplicación»</font><br/><b>AplicacionCafeteria</b></font></td></tr><tr><td align="left" balign="left"> </td></tr><tr><td align="left" balign="left">+ catalogoCasosDeUso() : List&lt;CasoDeUso&gt; {static}<br/>+ main(argumentos) {static}</td></tr></table>>];
+  Iface [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f6efe6"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«interface»</font><br/><i>CasoDeUso</i></font></td></tr><tr><td align="left" balign="left"> </td></tr><tr><td align="left" balign="left">+ obtenerNombre() : String<br/>+ obtenerPatron() : String<br/>+ ejecutar() : List&lt;String&gt;</td></tr></table>>];
+  CU [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#eaf0f7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Cliente»</font><br/><b>CasoUsoServirPostres</b></font></td></tr><tr><td align="left" balign="left">+ COMANDA_MESA_7 : List&lt;String&gt; {static}<br/>- ultimoTotal : BigDecimal</td></tr><tr><td align="left" balign="left">+ ejecutar() : List&lt;String&gt;<br/>+ obtenerUltimoTotal() : BigDecimal</td></tr></table>>];
+  Fab [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#fdf3d8"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Fábrica simple»</font><br/><b>FabricaPostres</b></font></td></tr><tr><td align="left" balign="left">- postresCreados : int</td></tr><tr><td align="left" balign="left">+ crear(tipo : TipoPostre) : Postre<br/>+ crear(textoComanda : String) : Postre<br/>+ obtenerPostresCreados() : int</td></tr></table>>];
+  Tipo [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#eef4ea"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«enumeración · entrada explícita»</font><br/><b>TipoPostre</b></font></td></tr><tr><td align="left" balign="left">BROWNIE<br/>MUFFIN<br/>PAN_DE_PLATANO</td></tr><tr><td align="left" balign="left">+ desdeTexto(texto : String) : TipoPostre {static}</td></tr></table>>];
+  Postre [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f6efe6"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«interface · producto»</font><br/><i>Postre</i></font></td></tr><tr><td align="left" balign="left"> </td></tr><tr><td align="left" balign="left">+ obtenerNombre() : String<br/>+ obtenerPrecio() : BigDecimal<br/>+ obtenerPresentacion() : String<br/>+ seSirveTibio() : boolean</td></tr></table>>];
+  Brownie [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f3eaf7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Producto concreto · paquete»</font><br/><b>Postres.Brownie</b></font></td></tr><tr><td align="left" balign="left"> </td></tr><tr><td align="left" balign="left">$45.00 · tibio</td></tr></table>>];
+  Muffin [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f3eaf7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Producto concreto · paquete»</font><br/><b>Postres.Muffin</b></font></td></tr><tr><td align="left" balign="left"> </td></tr><tr><td align="left" balign="left">$38.00</td></tr></table>>];
+  Pan [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f3eaf7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Producto concreto · paquete»</font><br/><b>Postres.PanDePlatano</b></font></td></tr><tr><td align="left" balign="left"> </td></tr><tr><td align="left" balign="left">$42.00 · tibio</td></tr></table>>];
+  Nota [shape=note, style=filled, fillcolor="#fffbe6", color="#9a7b62", fontsize=9, label="Un solo switch decide qué clase\nconcreta instanciar. Agregar un postre\nobliga a modificar TipoPostre y esta\nclase (no es abierta/cerrada)."];
+  Nota2 [shape=note, style=filled, fillcolor="#fffbe6", color="#9a7b62", fontsize=9, label="Visibilidad de paquete:\nel cliente no puede\nhacer new Brownie()."];
+  { rank=same; App; Iface; }
+  CU -> Iface [arrowhead=onormal, style=dashed];
+  App -> CU [arrowhead=vee, style=dashed, label="«crea»"];
+  CU -> Fab [arrowhead=vee, label="pide crear(texto)"];
+  CU -> Postre [arrowhead=vee, style=dashed, label="usa"];
+  Fab -> Tipo [arrowhead=vee, style=dashed, label="selecciona según"];
+  { rank=same; Fab; Postre; }
+  { rank=same; Tipo; Brownie; Muffin; Pan; }
+  Fab -> Brownie [arrowhead=vee, style=dashed, label="«crea»"];
+  Fab -> Muffin [arrowhead=vee, style=dashed, label="«crea»"];
+  Fab -> Pan [arrowhead=vee, style=dashed, label="«crea»"];
+  Brownie -> Postre [arrowhead=onormal, style=dashed];
+  Muffin -> Postre [arrowhead=onormal, style=dashed];
+  Pan -> Postre [arrowhead=onormal, style=dashed];
+  Nota -> Fab [style=dotted, arrowhead=none];
+  Nota2 -> Pan [style=dotted, arrowhead=none];
+}

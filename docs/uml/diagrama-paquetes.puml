@@ -1,0 +1,21 @@
+@startuml diagrama-paquetes
+' Diagrama de PAQUETES · Patrón Simple Factory · Cafetería The Bear
+' Exportación: diagrama-paquetes.png / diagrama-paquetes.svg
+title Diagrama de paquetes · com.thebear.cafeteria (Simple Factory)
+skinparam shadowing false
+package "com.thebear.cafeteria" as app {
+  [AplicacionCafeteria (main)]
+}
+package "casosdeuso" as cu {
+  [CasoDeUso + CasoUsoServirPostres]
+}
+package "fabricasimple" as fs {
+  [FabricaPostres, Postre, TipoPostre, Postres]
+}
+package "util" as u {
+  [Moneda]
+}
+app ..> cu : <<usa>>
+cu ..> fs : <<usa>>
+fs ..> u
+@enduml

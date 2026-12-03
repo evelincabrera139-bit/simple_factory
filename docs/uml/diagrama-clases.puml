@@ -1,0 +1,85 @@
+@startuml diagrama-clases
+' =====================================================================
+' Diagrama de CLASES · Patrón Simple Factory (extendido) · Cafetería The Bear
+' Caso de uso CU-09: servir postres de la vitrina según la comanda.
+' Los estereotipos «...» indican el ROL de cada elemento en el patrón.
+' Exportación: diagrama-clases.png / diagrama-clases.svg
+' =====================================================================
+title Simple Factory · Vitrina de postres (roles del patrón)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F6EFE6
+  BorderColor #6B4226
+  FontColor #2A170D
+}
+skinparam ArrowColor #4A3426
+
+package "com.thebear.cafeteria" {
+  class AplicacionCafeteria <<Raíz de la aplicación>> {
+    + {static} catalogoCasosDeUso() : List<CasoDeUso>
+    + {static} main(argumentos : String[])
+  }
+}
+
+package "com.thebear.cafeteria.casosdeuso" {
+  interface CasoDeUso {
+    + obtenerNombre() : String
+    + obtenerPatron() : String
+    + ejecutar() : List<String>
+  }
+  class CasoUsoServirPostres <<Cliente>> {
+    + {static} COMANDA_MESA_7 : List<String>
+    - ultimoTotal : BigDecimal
+    + ejecutar() : List<String>
+    + obtenerUltimoTotal() : BigDecimal
+  }
+}
+
+package "com.thebear.cafeteria.fabricasimple" {
+  class FabricaPostres <<Fábrica simple>> {
+    - postresCreados : int
+    + crear(tipo : TipoPostre) : Postre
+    + crear(textoComanda : String) : Postre
+    + obtenerPostresCreados() : int
+  }
+  enum TipoPostre <<Entrada explícita>> {
+    BROWNIE
+    MUFFIN
+    PAN_DE_PLATANO
+    + {static} desdeTexto(texto : String) : TipoPostre
+  }
+  interface Postre <<Producto (interfaz)>> {
+    + obtenerNombre() : String
+    + obtenerPrecio() : BigDecimal
+    + obtenerPresentacion() : String
+    + seSirveTibio() : boolean
+  }
+  class "Postres.Brownie" as Brownie <<Producto concreto>> <<paquete>>
+  class "Postres.Muffin" as Muffin <<Producto concreto>> <<paquete>>
+  class "Postres.PanDePlatano" as PanDePlatano <<Producto concreto>> <<paquete>>
+}
+
+CasoDeUso <|.. CasoUsoServirPostres
+AplicacionCafeteria ..> CasoUsoServirPostres : <<crea>>
+CasoUsoServirPostres --> FabricaPostres : pide crear(texto)
+CasoUsoServirPostres ..> Postre : usa
+FabricaPostres ..> TipoPostre : selecciona según
+FabricaPostres ..> Brownie : <<crea>>
+FabricaPostres ..> Muffin : <<crea>>
+FabricaPostres ..> PanDePlatano : <<crea>>
+Postre <|.. Brownie
+Postre <|.. Muffin
+Postre <|.. PanDePlatano
+
+note right of FabricaPostres
+  Un solo switch decide qué clase
+  concreta instanciar. Agregar un postre
+  obliga a modificar TipoPostre y esta
+  clase (no es abierta/cerrada).
+end note
+note bottom of Brownie
+  Visibilidad de paquete: el cliente
+  no puede hacer new Brownie().
+end note
+@enduml

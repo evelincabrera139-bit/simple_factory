@@ -1,0 +1,43 @@
+@startuml diagrama-secuencia
+' =====================================================================
+' Diagrama de SECUENCIA · CU-09 Servir postres de la vitrina según la comanda
+' Patrón Simple Factory · Cafetería The Bear
+' Exportación: diagrama-secuencia.png / diagrama-secuencia.svg
+' =====================================================================
+title Secuencia · CU-09 Servir postres de la vitrina según la comanda
+skinparam shadowing false
+skinparam sequence {
+  ParticipantBackgroundColor #F6EFE6
+  ParticipantBorderColor #6B4226
+  LifeLineBorderColor #6B4226
+  ArrowColor #2A170D
+}
+
+actor Mesero
+participant ":CasoUsoServirPostres" as CU <<Cliente>>
+participant ":FabricaPostres" as Fab <<Fábrica simple>>
+participant "TipoPostre" as Tipo <<Entrada explícita>>
+participant ":Brownie" as Bro <<Producto concreto>>
+participant ":Muffin" as Muf <<Producto concreto>>
+
+Mesero -> CU : ejecutar()  (comanda mesa 7)
+CU -> Fab ** : new FabricaPostres()
+CU -> Fab : crear("Brownie")
+Fab -> Tipo : desdeTexto("Brownie")
+Tipo --> Fab : BROWNIE
+Fab -> Bro ** : new Brownie()  (rama BROWNIE del switch)
+Fab --> CU : Postre
+CU -> Bro : obtenerPrecio()
+Bro --> CU : $45.00
+CU -> Fab : crear("muffin")
+Fab -> Tipo : desdeTexto("muffin")
+Tipo --> Fab : MUFFIN
+Fab -> Muf ** : new Muffin()  (rama MUFFIN)
+Fab --> CU : Postre
+note over CU, Fab : "Pan de plátano" sigue el mismo camino
+CU -> Fab : crear("tiramisú")
+Fab -> Tipo : desdeTexto("tiramisú")
+Tipo --> Fab : IllegalArgumentException
+Fab --> CU : "Postre fuera del menú: tiramisú"
+CU --> Mesero : bitácora · 3 postres · Total $125.00
+@enduml
